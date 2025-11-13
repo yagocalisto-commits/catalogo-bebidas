@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo iFood - Bebidas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .loading.hidden {
+            display: none;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #eee;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .brand-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .brand-btn {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-btn:hover {
+            border-color: #ff6b6b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .brand-btn.active {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+
+        .brand-btn img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .clear-btn {
+            padding: 12px 25px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .results-info {
+            padding: 20px 30px;
+            background: #e9ecef;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: #ff6b6b;
+        }
+
+        .product-header {
+            padding: 20px 20px 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .product-brand {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .product-body {
+            padding: 20px;
+        }
+
+        .product-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .product-ean {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .ean-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .ean-value {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+            
+            .brand-buttons {
+                justify-content: center;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍺 Catálogo iFood - Bebidas</h1>
+            <p>Catálogo unificado • Goiânia (GO) & Brasília (DF)</p>
+        </div>
+
+        <div class="loading" id="loading">
+            🔄 Carregando produtos do catálogo...
+        </div>
+
+        <div class="controls" id="controls" style="display: none;">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="uf-filter">Estado (UF)</label>
+                    <select id="uf-filter">
+                        <option value="">Todos os Estados</option>
+                        <option value="GO">Goiânia (GO)</option>
+                        <option value="DF">Brasília (DF)</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="category-filter">Categoria</label>
+                    <select id="category-filter">
+                        <option value="">Todas as Categorias</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="portfolio-filter">Portfólio Ideal</label>
+                    <select id="portfolio-filter">
+                        <option value="">Todos</option>
+                        <option value="Sim">Sim</option>
+                        <option value="Não">Não</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="search">Buscar (Nome, Marca, EAN)</label>
+                    <input type="text" id="search" placeholder="Digite para buscar...">
+                </div>
+            </div>
+            
+            <div class="brand-buttons">
+                <button class="clear-btn" onclick="clearFilters()">🔄 Limpar Filtros</button>
+            </div>
+        </div>
+
+        <div class="results-info" id="results-info" style="display: none;">
+            Mostrando <span id="results-count">0</span> produtos
+        </div>
+
+        <div class="products-grid" id="products-grid" style="display: none;">
+        </div>
+
+        <div class="no-results" id="no-results" style="display: none;">
+            😕 Nenhum produto encontrado com os filtros aplicados
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2024 iFood • Catálogo de Bebidas • Versão Online</p>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [];
+        let filteredProducts = [];
+        let brands = [];
+
+        // URL da planilha Google Sheets (será substituída)
+        const SHEET_URL = 'SUBSTITUIR_URL_AQUI';
+
+        // Logos das marcas em base64
+        const brandLogos = {
+            'SKOL': 'data:image/png;base64,SKOL_LOGO_BASE64',
+            'BRAHMA': 'data:image/png;base64,BRAHMA_LOGO_BASE64',
+            'ANTARCTICA': 'data:image/png;base64,ANTARCTICA_LOGO_BASE64',
+            'STELLA ARTOIS': 'data:image/png;base64,STELLA_LOGO_BASE64',
+            'BUDWEISER': 'data:image/png;base64,BUDWEISER_LOGO_BASE64',
+            'CORONA': 'data:image/png;base64,CORONA_LOGO_BASE64',
+            'HEINEKEN': 'data:image/png;base64,HEINEKEN_LOGO_BASE64',
+            'AMSTEL': 'data:image/jpeg;base64,AMSTEL_LOGO_BASE64',
+            'COCA COLA': 'data:image/jpeg;base64,COCA_COLA_LOGO_BASE64',
+            'ORIGINAL': 'data:image/png;base64,ORIGINAL_LOGO_BASE64'
+        };
+
+        async function loadProducts() {
+            try {
+                const response = await fetch(SHEET_URL);
+                const text = await response.text();
+                
+                // Parse CSV
+                const rows = text.split('\n').map(row => row.split(','));
+                const headers = rows[0];
+                
+                allProducts = rows.slice(1).map(row => {
+                    const product = {};
+                    headers.forEach((header, index) => {
+                        product[header.trim()] = row[index] ? row[index].trim() : '';
+                    });
+                    return product;
+                }).filter(product => product['Nome do Produto']); // Remove linhas vazias
+
+                // Extract unique brands
+                brands = [...new Set(allProducts.map(p => p['Marca']).filter(m => m))].sort();
+                
+                // Setup UI
+                setupUI();
+                filterProducts();
+                
+                // Hide loading, show content
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('controls').style.display = 'block';
+                document.getElementById('results-info').style.display = 'block';
+                document.getElementById('products-grid').style.display = 'grid';
+                
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+                document.getElementById('loading').innerHTML = '❌ Erro ao carregar dados. Verifique a configuração da planilha.';
+            }
+        }
+
+        function setupUI() {
+            // Populate categories
+            const categories = [...new Set(allProducts.map(p => p['Categoria']).filter(c => c))].sort();
+            const categorySelect = document.getElementById('category-filter');
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+
+            // Create brand buttons
+            const brandButtons = document.querySelector('.brand-buttons');
+            brands.forEach(brand => {
+                const button = document.createElement('button');
+                button.className = 'brand-btn';
+                button.onclick = () => filterByBrand(brand);
+                
+                const img = document.createElement('img');
+                img.src = brandLogos[brand.toUpperCase()] || '';
+                img.alt = brand;
+                img.onerror = () => img.style.display = 'none';
+                
+                button.appendChild(img);
+                button.appendChild(document.createTextNode(brand));
+                
+                // Insert before clear button
+                brandButtons.insertBefore(button, brandButtons.lastElementChild);
+            });
+
+            // Setup event listeners
+            document.getElementById('uf-filter').addEventListener('change', filterProducts);
+            document.getElementById('category-filter').addEventListener('change', filterProducts);
+            document.getElementById('portfolio-filter').addEventListener('change', filterProducts);
+            document.getElementById('search').addEventListener('input', filterProducts);
+        }
+
+        function filterProducts() {
+            const ufFilter = document.getElementById('uf-filter').value;
+            const categoryFilter = document.getElementById('category-filter').value;
+            const portfolioFilter = document.getElementById('portfolio-filter').value;
+            const searchFilter = document.getElementById('search').value.toLowerCase();
+
+            filteredProducts = allProducts.filter(product => {
+                const matchesUF = !ufFilter || product['UF'] === ufFilter;
+                const matchesCategory = !categoryFilter || product['Categoria'] === categoryFilter;
+                const matchesPortfolio = !portfolioFilter || product['Portfólio Ideal'] === portfolioFilter;
+                const matchesSearch = !searchFilter || 
+                    product['Nome do Produto'].toLowerCase().includes(searchFilter) ||
+                    product['Marca'].toLowerCase().includes(searchFilter) ||
+                    product['EAN'].includes(searchFilter);
+
+                return matchesUF && matchesCategory && matchesPortfolio && matchesSearch;
+            });
+
+            displayProducts();
+        }
+
+        function filterByBrand(brand) {
+            // Clear other filters
+            document.getElementById('uf-filter').value = '';
+            document.getElementById('category-filter').value = '';
+            document.getElementById('portfolio-filter').value = '';
+            document.getElementById('search').value = '';
+
+            // Filter by brand
+            filteredProducts = allProducts.filter(product => product['Marca'] === brand);
+            
+            // Update brand buttons
+            document.querySelectorAll('.brand-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.trim() === brand) {
+                    btn.classList.add('active');
+                }
+            });
+
+            displayProducts();
+        }
+
+        function clearFilters() {
+            document.getElementById('uf-filter').value = '';
+            document.getElementById('category-filter').value = '';
+            document.getElementById('portfolio-filter').value = '';
+            document.getElementById('search').value = '';
+            
+            document.querySelectorAll('.brand-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            filterProducts();
+        }
+
+        function displayProducts() {
+            const resultsCount = document.getElementById('results-count');
+            const productsGrid = document.getElementById('products-grid');
+            const noResults = document.getElementById('no-results');
+
+            resultsCount.textContent = filteredProducts.length;
+
+            if (filteredProducts.length === 0) {
+                productsGrid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            productsGrid.style.display = 'grid';
+            noResults.style.display = 'none';
+
+            productsGrid.innerHTML = filteredProducts.map(product => {
+                return `
+                    <div class="product-card">
+                        <div class="product-header">
+                            <div class="product-name">${product['Nome do Produto']}</div>
+                            <div class="product-brand">${product['Marca']}</div>
+                        </div>
+                        <div class="product-body">
+                            <div class="product-info">
+                                <div class="info-item">
+                                    <div class="info-label">Volume</div>
+                                    <div class="info-value">${product['Volume'] || '-'}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Embalagem</div>
+                                    <div class="info-value">${product['Embalagem'] || '-'}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Categoria</div>
+                                    <div class="info-value">${product['Categoria'] || '-'}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">UF</div>
+                                    <div class="info-value">${product['UF'] || '-'}</div>
+                                </div>
+                            </div>
+                            
+                            ${product['Portfólio Ideal'] === 'Sim' ? 
+                                '<div style="background: #28a745; color: white; padding: 8px; border-radius: 5px; text-align: center; margin: 10px 0; font-weight: 600;">⭐ Portfólio Ideal</div>' : 
+                                ''
+                            }
+                            
+                            <div class="product-ean">
+                                <div class="ean-label">EAN</div>
+                                <div class="ean-value">${product['EAN'] || 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load products on page load
+        window.addEventListener('load', loadProducts);
+    </script>
+</body>
+</html>
